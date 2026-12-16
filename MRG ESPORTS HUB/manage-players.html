@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRG | Elite Player Management</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 22px;
+  background: #08080c;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.header {
+  padding: 25px;
+  border: 1px solid #a80b25;
+  border-radius: 16px;
+  background: linear-gradient(120deg,#202027,#09090d);
+  box-shadow: 0 0 25px #e509251c;
+  margin-bottom: 25px;
+}
+
+.header small {
+  color: #aaa;
+  letter-spacing: 3px;
+}
+
+.header h1 {
+  margin: 10px 0;
+  font-size: 27px;
+  letter-spacing: 2px;
+}
+
+.header h1 span {
+  color: #ed1735;
+}
+
+.header p {
+  color: #999;
+  margin-bottom: 0;
+}
+
+.section {
+  background: linear-gradient(145deg,#17171e,#0e0e13);
+  border: 1px solid #303039;
+  border-radius: 15px;
+  padding: 23px;
+  margin-bottom: 22px;
+}
+
+.section h2 {
+  margin-top: 0;
+  color: #f12b46;
+  letter-spacing: 1px;
+}
+
+.section h3 {
+  color: #ddd;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-top: 28px;
+}
+
+label {
+  display: block;
+  color: #bbb;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  background: #08080c;
+  color: white;
+  border: 1px solid #393943;
+  border-radius: 9px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #ed1735;
+  box-shadow: 0 0 10px #ed173533;
+}
+
+button {
+  padding: 11px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #e50925;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:hover {
+  background: #ff2945;
+  box-shadow: 0 0 12px #e5092555;
+}
+
+#playerForm button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 22px;
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 15px;
+  margin: 12px 0;
+  background: #101016;
+  border: 1px solid #34343e;
+  border-radius: 12px;
+}
+
+.player-card img {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #e50925;
+}
+
+.player-info {
+  flex: 1;
+  min-width: 120px;
+}
+
+.player-info strong {
+  display: block;
+  font-size: 16px;
+}
+
+.player-info span {
+  display: block;
+  color: #999;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.player-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.edit-btn {
+  background: #555;
+}
+
+.delete-btn {
+  background: #8e1024;
+}
+
+#playerMessage {
+  color: #ff5269;
+  font-size: 13px;
+}
+
+.footer {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media(max-width:600px) {
+  body {
+    padding: 12px;
+  }
+
+  .header {
+    padding: 20px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+  }
+
+  .section {
+    padding: 16px;
+  }
+
+  .player-card {
+    gap: 10px;
+  }
+
+  .player-actions {
+    width: 100%;
+  }
+
+  .player-actions button {
+    flex: 1;
+  }
+}
+.back-home {
+  display: inline-block;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+  color: #fff;
+  background: #17171e;
+  border: 1px solid #e50925;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  transition: 0.3s;
+}
+
+.back-home:hover {
+  background: #e50925;
+  box-shadow: 0 0 15px #e5092577;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<a href="index.html" class="back-home">
+  ← BACK TO HOMEPAGE
+</a>
+
+<header class="header">
+  <small>MRG ESPORTS HUB</small>
+  <h1>ELITE <span>PLAYER</span> MANAGEMENT</h1>
+  <p>Manage your players. Build your legacy.</p>
+</header>
+
+<div class="section">
+  <h2>＋ REGISTER NEW PLAYER</h2>
+
+  <form id="playerForm">
+
+    <label>PLAYER NAME</label>
+    <input type="text" id="playerName"
+      placeholder="Masukkan nama pemain" required>
+
+    <label>PLAYER IGN</label>
+    <input type="text" id="gameId"
+      placeholder="Masukkan IGN pemain" required>
+
+    <label>PLATFORM</label>
+    <select id="platform" required>
+      <option value="Mobile">Mobile</option>
+      <option value="Console">Console</option>
+    </select>
+
+    <label>PLAYER PROFILE PHOTO</label>
+    <input type="file" id="playerPhoto" accept="image/*">
+
+    <button type="submit">SAVE PLAYER</button>
+  </form>
+
+  <p id="playerMessage"></p>
+</div>
+
+<div class="section">
+  <h2>PLAYER DATABASE</h2>
+
+  <h3> MOBILE PLAYERS</h3>
+  <div id="mobilePlayers">Memuatkan...</div>
+
+  <h3> CONSOLE PLAYERS</h3>
+  <div id="consolePlayers">Memuatkan...</div>
+</div>
+
+<div class="footer">
+  MRG ESPORTS HUB © 2026
+  <br>MOVE WITH A SILENT
+</div>
+
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const playerForm = document.getElementById('playerForm');
+const playerMessage = document.getElementById('playerMessage');
+
+// SEMAK ADMIN
+async function checkAdmin() {
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error || !user) {
+    window.location.href = 'signup.html';
+    return;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+  if (profileError || profile?.role !== 'admin') {
+    alert('Akses Admin sahaja!');
+    window.location.href = 'index.html';
+    return;
+  }
+
+  await loadPlayers();
+}
+
+// PAPAR SENARAI PLAYER
+async function loadPlayers() {
+  const mobile = document.getElementById('mobilePlayers');
+  const consoleList = document.getElementById('consolePlayers');
+
+  mobile.textContent = 'Memuatkan...';
+  consoleList.textContent = 'Memuatkan...';
+
+  const { data: players, error } = await supabase
+    .from('players')
+    .select('*')
+    .order('player_name');
+
+  if (error) {
+    mobile.textContent = 'Ralat: ' + error.message;
+    consoleList.textContent = 'Ralat memuatkan pemain.';
+    return;
+  }
+
+  mobile.innerHTML = '';
+  consoleList.innerHTML = '';
+
+  players.forEach(player => {
+    const item = document.createElement('div');
+    item.className = 'player-card';
+
+    if (player.photo_url) {
+      const photo = document.createElement('img');
+      photo.src = player.photo_url;
+      photo.alt = player.ign || 'Player';
+      item.appendChild(photo);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'player-info';
+
+    const name = document.createElement('strong');
+    name.textContent = player.ign || 'Unknown IGN';
+
+    const details = document.createElement('span');
+    details.textContent =
+      (player.player_name || '') + ' • ' + player.platform;
+
+    info.appendChild(name);
+    info.appendChild(details);
+    item.appendChild(info);
+
+    const actions = document.createElement('div');
+    actions.className = 'player-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'edit-btn';
+    editBtn.textContent = 'EDIT';
+
+    editBtn.onclick = async () => {
+      const newName = prompt('Nama pemain:', player.player_name);
+      if (newName === null) return;
+
+      const newIGN = prompt('IGN pemain:', player.ign);
+      if (newIGN === null) return;
+
+      const newPlatform = prompt(
+        'Platform (Mobile atau Console):',
+        player.platform
+      );
+      if (newPlatform === null) return;
+
+      if (!newName.trim() || !newIGN.trim() ||
+          !['Mobile', 'Console'].includes(newPlatform)) {
+        alert('Maklumat tidak sah.');
+        return;
+      }
+
+      const { error } = await supabase
+        .from('players')
+        .update({
+          player_name: newName.trim(),
+          ign: newIGN.trim(),
+          platform: newPlatform
+        })
+        .eq('id', player.id);
+
+      if (error) {
+        alert('Gagal edit: ' + error.message);
+        return;
+      }
+
+      alert('Player berjaya dikemaskini!');
+      loadPlayers();
+    };
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.textContent = 'DELETE';
+
+    deleteBtn.onclick = async () => {
+      if (!confirm('Padam player ini?')) return;
+
+      const { error } = await supabase
+        .from('players')
+        .delete()
+        .eq('id', player.id);
+
+      if (error) {
+        alert('Gagal padam: ' + error.message);
+        return;
+      }
+
+      loadPlayers();
+    };
+
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+    item.appendChild(actions);
+
+    if (player.platform === 'Mobile') {
+      mobile.appendChild(item);
+    } else if (player.platform === 'Console') {
+      consoleList.appendChild(item);
+    }
+  });
+
+  if (!mobile.children.length) {
+    mobile.textContent = 'Tiada Player Mobile.';
+  }
+
+  if (!consoleList.children.length) {
+    consoleList.textContent = 'Tiada Player Console.';
+  }
+}
+
+// TUKAR GAMBAR KE PNG
+async function convertImageToPNG(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const reader = new FileReader();
+
+    reader.onload = () => image.src = reader.result;
+    reader.onerror = reject;
+
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+
+      canvas.getContext('2d').drawImage(image, 0, 0);
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          reject(new Error('Gagal menukar gambar.'));
+          return;
+        }
+        resolve(blob);
+      }, 'image/png');
+    };
+
+    image.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// TAMBAH PLAYER
+playerForm.addEventListener('submit', async event => {
+  event.preventDefault();
+
+  playerMessage.textContent = 'Menyimpan player...';
+
+  let photoUrl = null;
+  const photoFile =
+    document.getElementById('playerPhoto').files[0];
+
+  if (photoFile) {
+    try {
+      const pngBlob = await convertImageToPNG(photoFile);
+      const fileName = Date.now() + '_player.png';
+
+      const { error: uploadError } = await supabase
+        .storage
+        .from('player-photos')
+        .upload(fileName, pngBlob, {
+          contentType: 'image/png',
+          upsert: false
+        });
+
+      if (uploadError) {
+        playerMessage.textContent =
+          'Gagal upload: ' + uploadError.message;
+        return;
+      }
+
+      const { data: photoData } = supabase
+        .storage
+        .from('player-photos')
+        .getPublicUrl(fileName);
+
+      photoUrl = photoData.publicUrl;
+
+    } catch (error) {
+      playerMessage.textContent =
+        'Gagal proses gambar: ' + error.message;
+      return;
+    }
+  }
+
+  const { error } = await supabase
+    .from('players')
+    .insert({
+      player_name: document.getElementById('playerName').value.trim(),
+      ign: document.getElementById('gameId').value.trim(),
+      platform: document.getElementById('platform').value,
+      photo_url: photoUrl
+    });
+
+  if (error) {
+    playerMessage.textContent = 'Gagal: ' + error.message;
+    return;
+  }
+
+  playerMessage.textContent = 'Player berjaya disimpan!';
+  playerForm.reset();
+  await loadPlayers();
+});
+
+checkAdmin();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRG | Submit Match Result</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #08080c;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+
+.back-home {
+  display: inline-block;
+  padding: 12px 17px;
+  margin-bottom: 20px;
+  color: white;
+  border: 1px solid #e50925;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.header {
+  padding: 25px;
+  background: linear-gradient(120deg,#202027,#09090d);
+  border: 1px solid #a80b25;
+  border-radius: 15px;
+  margin-bottom: 22px;
+}
+
+.header small {
+  color: #aaa;
+  letter-spacing: 3px;
+}
+
+.header h1 {
+  font-size: 27px;
+  margin: 12px 0;
+}
+
+.header span {
+  color: #ed1735;
+}
+
+.header p {
+  color: #999;
+  font-size: 13px;
+}
+
+.form-box {
+  padding: 23px;
+  background: #15151c;
+  border: 1px solid #34343e;
+  border-radius: 15px;
+}
+
+.form-box h2 {
+  color: #ed1735;
+  font-size: 18px;
+}
+
+label {
+  display: block;
+  margin-top: 20px;
+  margin-bottom: 8px;
+  color: #bbb;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  background: #09090d;
+  color: white;
+  border: 1px solid #393943;
+  border-radius: 9px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #e50925;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.upload-box {
+  padding: 25px 15px;
+  margin-top: 10px;
+  border: 2px dashed #a80b25;
+  border-radius: 12px;
+  text-align: center;
+  background: #0c0c12;
+}
+
+.upload-box p {
+  color: #999;
+  font-size: 12px;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 16px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 9px;
+  background: #e50925;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#resultMessage {
+  font-size: 13px;
+  color: #ff5269;
+}
+
+.footer {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+@media(max-width:500px) {
+  body {
+    padding: 12px;
+  }
+
+  .header, .form-box {
+    padding: 18px;
+  }
+
+  .header h1 {
+    font-size: 23px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<a href="index.html" class="back-home">
+  ← BACK TO HOMEPAGE
+</a>
+
+<header class="header">
+  <small>MRG ESPORTS HUB</small>
+  <h1>SUBMIT <span>MATCH RESULT</span></h1>
+  <p>Report your match. Prove your victory.</p>
+</header>
+
+<div class="form-box">
+  <h2>⚔ MATCH INFORMATION</h2>
+
+  <form id="resultForm">
+
+    <label>YOUR IGN</label>
+<input
+  type="text"
+  id="yourIGN"
+  placeholder="Masukkan IGN anda"
+  required
+>
+
+    <label>OPPONENT IGN</label>
+    <input type="text" id="opponentIGN"
+      placeholder="Masukkan IGN lawan" required>
+
+    <div class="score-grid">
+      <div>
+        <label>YOUR GOALS</label>
+        <input type="number" id="yourGoals"
+          min="0" placeholder="0" required>
+      </div>
+
+      <div>
+        <label>OPPONENT GOALS</label>
+        <input type="number" id="opponentGoals"
+          min="0" placeholder="0" required>
+      </div>
+    </div>
+
+    <label>UPLOAD MATCH SCREENSHOT</label>
+
+    <div class="upload-box">
+      📸
+      <p>Pilih screenshot sebagai bukti keputusan</p>
+      <input type="file" id="resultScreenshot"
+        accept="image/*" required>
+      <div id="imagePreview"></div>
+    </div>
+
+    <button type="submit" class="submit-btn">
+      SUBMIT MATCH RESULT
+    </button>
+
+    <p id="resultMessage"></p>
+
+  </form>
+</div>
+
+<div class="footer">
+  MRG ESPORTS HUB © 2026
+  <br>MOVE WITH A SILENT
+</div>
+
+</div>
+<script type="module">
+import { supabase } from './supabase.js';
+
+// Ambil elemen borang
+const resultForm = document.getElementById('resultForm');
+const resultMessage = document.getElementById('resultMessage');
+const yourIGN = document.getElementById('yourIGN');
+const screenshotInput = document.getElementById('resultScreenshot');
+const imagePreview = document.getElementById('imagePreview');
+
+let currentUser = null;
+
+async function checkLogin() {
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error || !user) {
+    window.location.href = 'signup.html';
+    return false;
+  }
+
+  currentUser = user;
+  return true;
+}
+
+// Preview screenshot
+screenshotInput.addEventListener('change', () => {
+  const file = screenshotInput.files[0];
+
+  imagePreview.innerHTML = '';
+
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    resultMessage.textContent = 'Sila pilih fail gambar.';
+    screenshotInput.value = '';
+    return;
+  }
+
+  const image = document.createElement('img');
+  image.src = URL.createObjectURL(file);
+  image.style.width = '100%';
+  image.style.maxHeight = '250px';
+  image.style.objectFit = 'contain';
+
+  imagePreview.appendChild(image);
+});
+
+// Hantar keputusan
+resultForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const loggedIn = await checkLogin();
+
+if (!loggedIn) return;
+
+  if (!currentUser || !yourIGN.value) {
+    resultMessage.textContent = 'Profil pemain belum sedia.';
+    return;
+  }
+
+  const opponent = document.getElementById('opponentIGN').value.trim();
+  const playerGoals = Number(document.getElementById('yourGoals').value);
+  const opponentGoals = Number(document.getElementById('opponentGoals').value);
+  const screenshot = screenshotInput.files[0];
+
+  if (!opponent || !screenshot) {
+    resultMessage.textContent =
+      'Sila isi semua maklumat dan pilih screenshot.';
+    return;
+  }
+
+  resultMessage.textContent = 'Sedang menghantar...';
+
+  const fileName =
+    currentUser.id + '/' + Date.now() + '_' +
+    screenshot.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  // Upload screenshot
+  const { error: uploadError } = await supabase.storage
+    .from('match-screenshots')
+    .upload(fileName, screenshot, {
+      contentType: screenshot.type,
+      upsert: false
+    });
+
+  if (uploadError) {
+    resultMessage.textContent =
+      'Upload screenshot gagal: ' + uploadError.message;
+    return;
+  }
+
+  // Dapatkan URL screenshot
+  const { data: imageData } = supabase.storage
+    .from('match-screenshots')
+    .getPublicUrl(fileName);
+
+  // Simpan keputusan ke database
+  const { error: insertError } = await supabase
+    .from('match_results')
+    .insert({
+      player_id: currentUser.id,
+      player_ign: yourIGN.value,
+      opponent_name: opponent,
+      player_goals: playerGoals,
+      opponent_goals: opponentGoals,
+      screenshot_url: imageData.publicUrl,
+      status: 'pending'
+    });
+
+  if (insertError) {
+    resultMessage.textContent =
+      'Gagal menyimpan result: ' + insertError.message;
+    return;
+  }
+
+  resultMessage.textContent =
+    'Berjaya! Result dihantar dan menunggu kelulusan Admin.';
+const savedIGN = yourIGN.value;
+
+resultForm.reset();
+yourIGN.value = savedIGN;
+imagePreview.innerHTML = '';
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRG | Claim Elaun</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 25px 15px;
+      background:
+        radial-gradient(circle at top, #36000d, #090909 55%);
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .claim-container {
+      width: 100%;
+      max-width: 520px;
+      margin: 35px auto;
+      padding: 28px 23px;
+      background: linear-gradient(145deg, #17171c, #090909);
+      border: 1px solid #8d1027;
+      border-radius: 18px;
+      box-shadow: 0 0 30px rgba(229, 9, 37, 0.15);
+    }
+
+    .claim-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .claim-header h1 {
+      color: #ff2448;
+      font-size: 25px;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .claim-header p {
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .claim-form label {
+      display: block;
+      margin: 18px 0 8px;
+      color: #ddd;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .claim-form input,
+    .claim-form select {
+      width: 100%;
+      padding: 14px;
+      color: white;
+      background: #101014;
+      border: 1px solid #444;
+      border-radius: 9px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .claim-form input:focus,
+    .claim-form select:focus {
+      border-color: #ff2448;
+      box-shadow: 0 0 10px rgba(255, 36, 72, 0.2);
+    }
+
+    .claim-form select option {
+      background: #111;
+    }
+
+    .claim-submit {
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px;
+      border: none;
+      border-radius: 9px;
+      color: white;
+      background: linear-gradient(90deg, #a90024, #ed123b);
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .claim-submit:hover {
+      box-shadow: 0 0 18px rgba(255, 20, 60, 0.4);
+    }
+
+    #claimMessage {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 13px;
+      color: #ddd;
+    }
+
+    .claim-back {
+      display: block;
+      margin-top: 22px;
+      text-align: center;
+      color: #aaa;
+      text-decoration: none;
+      font-size: 13px;
+    }
+  /* MRG CLAIM HISTORY */
+.claim-history {
+  margin-top: 35px;
+  padding-top: 25px;
+  border-top: 1px solid #393939;
+}
+
+.claim-history h2 {
+  color: #ff2448;
+  font-size: 19px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.history-subtitle {
+  color: #999;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+
+.claim-history-card {
+  position: relative;
+  margin-bottom: 14px;
+  padding: 17px;
+  background: linear-gradient(135deg, #202026, #101014);
+  border: 1px solid #37373d;
+  border-left: 3px solid #e50925;
+  border-radius: 11px;
+}
+
+.claim-history-card h3 {
+  color: #fff;
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+
+.claim-history-card p {
+  color: #bbb;
+  font-size: 13px;
+  margin-bottom: 13px;
+}
+
+.claim-history-card small {
+  display: block;
+  color: #777;
+  margin-top: 12px;
+}
+
+.claim-status {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.claim-status.pending {
+  color: #ffc94a;
+  background: rgba(255, 201, 74, 0.12);
+  border: 1px solid #8a6b25;
+}
+
+.claim-status.approved {
+  color: #4dff9a;
+  background: rgba(77, 255, 154, 0.10);
+  border: 1px solid #24794d;
+}
+
+.claim-status.rejected {
+  color: #ff536b;
+  background: rgba(255, 83, 107, 0.10);
+  border: 1px solid #8d2639;
+}</style>
+</head>
+
+<body>
+
+  <main class="claim-container">
+    <div class="claim-header">
+      <h1>💰 MRG CLAIM ELAUN</h1>
+      <p>Hantar tuntutan elaun kejohanan anda.</p>
+    </div>
+
+    <form class="claim-form" id="claimForm">
+
+      <label>NAMA IGN</label>
+      <input type="text" id="claimIGN"
+        placeholder="Masukkan nama IGN anda" required>
+
+      <label>NAMA KEJOHANAN</label>
+      <input type="text" id="claimTournament"
+        placeholder="Masukkan nama kejohanan" required>
+
+      <label>TEMPAT KEBERAPA</label>
+      <select id="claimPosition" required>
+        <option value="">Pilih kedudukan</option>
+        <option value="Juara (Tempat Pertama)">🥇 Juara (Tempat Pertama)</option>
+        <option value="Naib Juara (Tempat Kedua)">🥈 Naib Juara (Tempat Kedua)</option>
+        <option value="Tempat Ketiga">🥉 Tempat Ketiga</option>
+        <option value="Tempat Keempat">Tempat Keempat</option>
+      </select>
+
+      <button type="submit" class="claim-submit">
+        HANTAR CLAIM ELAUN
+      </button>
+
+   <p id="claimMessage"></p>
+</form>
+
+<!-- MRG CLAIM HISTORY -->
+<div class="claim-history">
+  <h2>📋 MY CLAIM HISTORY</h2>
+  <p class="history-subtitle">
+    Semak status tuntutan elaun anda.
+  </p>
+
+  <div id="claimHistoryList">
+    Memuatkan rekod tuntutan...
+  </div>
+</div>
+
+    <a href="index.html" class="claim-back">← Kembali ke Homepage</a>
+  </main>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+// SEMAK LOGIN PEMAIN
+const { data: { user }, error: userError } =
+  await supabase.auth.getUser();
+
+if (userError || !user) {
+  window.location.href = 'signup.html';
+}
+
+// CLAIM ELAUN
+const claimForm = document.getElementById('claimForm');
+const claimMessage = document.getElementById('claimMessage');
+
+claimForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  claimMessage.textContent = 'Sedang menghantar tuntutan...';
+
+  const { data: { user }, error: loginError } =
+    await supabase.auth.getUser();
+
+  if (loginError || !user) {
+    claimMessage.textContent = 'Sila login semula.';
+    return;
+  }
+
+  // Dapatkan nama pemain daripada profil
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('player_name')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || !profile) {
+    claimMessage.textContent = 'Profil pemain tidak dijumpai.';
+    return;
+  }
+
+  // Ambil maklumat daripada borang
+  const ign = document.getElementById('claimIGN').value.trim();
+  const tournament = document.getElementById('claimTournament').value.trim();
+  const position = document.getElementById('claimPosition').value;
+
+  if (!ign || !tournament || !position) {
+    claimMessage.textContent = 'Sila lengkapkan semua maklumat.';
+    return;
+  }
+
+  // Simpan tuntutan ke Supabase
+  const { error } = await supabase
+    .from('allowance_claims')
+    .insert({
+      user_id: user.id,
+      player_name: profile.player_name,
+      ign: ign,
+      tournament_name: tournament,
+      placement: position
+    });
+
+  if (error) {
+    claimMessage.textContent = 'Gagal menghantar: ' + error.message;
+    return;
+  }
+
+  claimMessage.textContent =
+    'Tuntutan berjaya dihantar! Status: PENDING.';
+
+  claimForm.reset();
+  loadClaimHistory();
+});
+// MRG MY CLAIM HISTORY
+async function loadClaimHistory() {
+  const historyList = document.getElementById('claimHistoryList');
+
+  historyList.textContent = 'Memuatkan rekod tuntutan...';
+
+  const { data: { user }, error: loginError } =
+    await supabase.auth.getUser();
+
+  if (loginError || !user) {
+    historyList.textContent = 'Sila login semula.';
+    return;
+  }
+
+  const { data: claims, error } = await supabase
+    .from('allowance_claims')
+    .select('tournament_name, placement, status, created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    historyList.textContent = 'Gagal memuatkan rekod: ' + error.message;
+    return;
+  }
+
+  historyList.innerHTML = '';
+
+  if (!claims || claims.length === 0) {
+    historyList.textContent = 'Belum ada tuntutan elaun.';
+    return;
+  }
+
+  claims.forEach((claim) => {
+    const card = document.createElement('div');
+    card.className = 'claim-history-card';
+
+    const tournament = document.createElement('h3');
+    tournament.textContent = claim.tournament_name;
+
+    const placement = document.createElement('p');
+    placement.textContent = 'Kedudukan: ' + claim.placement;
+
+    const status = document.createElement('span');
+    status.className = 'claim-status';
+    status.textContent = claim.status.toUpperCase();
+
+    if (claim.status === 'approved') {
+      status.classList.add('approved');
+    } else if (claim.status === 'rejected') {
+      status.classList.add('rejected');
+    } else {
+      status.classList.add('pending');
+    }
+
+    const date = document.createElement('small');
+    date.textContent = new Date(claim.created_at)
+      .toLocaleDateString('ms-MY');
+
+    card.append(tournament, placement, status, date);
+    historyList.appendChild(card);
+  });
+}
+
+loadClaimHistory();</script>
+</body>
+</html></body>
+</html>
