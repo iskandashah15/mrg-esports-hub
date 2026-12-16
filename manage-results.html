@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRG | Manage Results</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #08080c;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.back-home {
+  display: inline-block;
+  padding: 12px 18px;
+  margin-bottom: 25px;
+  color: #fff;
+  background: #17171e;
+  border: 1px solid #e50925;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+h1 {
+  color: #fff;
+  font-size: 28px;
+}
+
+h1 span {
+  color: #e50925;
+}
+
+.subtitle {
+  color: #888;
+  margin-bottom: 30px;
+}
+
+.result-card {
+  background: #111116;
+  border: 1px solid #292932;
+  border-left: 4px solid #e50925;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status {
+  color: #ffbd44;
+  background: #33270e;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.score {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  margin: 25px 0;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.score-number {
+  color: #e50925;
+  font-size: 35px;
+}
+
+.proof-image {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  border-radius: 10px;
+  margin: 15px 0;
+  border: 1px solid #333;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.action-buttons button {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.approve {
+  background: #168447;
+}
+
+.reject {
+  background: #b51d30;
+}
+
+#resultList {
+  margin-top: 25px;
+}
+
+@media(max-width: 550px) {
+  body {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  .score {
+    gap: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="back-home">
+← BACK TO HOMEPAGE
+</a>
+
+<h1>MANAGE <span>RESULTS</span></h1>
+<p class="subtitle">
+Semak keputusan perlawanan dan bukti daripada pemain.
+</p>
+
+<div id="resultList">
+Memuatkan keputusan...
+</div>
+
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+// SEMAK LOGIN ADMIN
+async function checkAdmin() {
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error || !user) {
+    window.location.href = 'signup.html';
+    return false;
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || profile.role !== 'admin') {
+    alert('Akses Admin sahaja.');
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+    return false;
+  }
+
+  return true;
+}
+
+// PAPAR SENARAI RESULT
+async function loadMatches() {
+  const resultList = document.getElementById('resultList');
+
+  resultList.textContent = 'Memuatkan keputusan...';
+
+  const { data: matches, error } = await supabase
+    .from('match_results')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    resultList.textContent = 'Ralat: ' + error.message;
+    return;
+  }
+
+  resultList.innerHTML = '';
+
+  if (!matches || matches.length === 0) {
+    resultList.textContent = 'Tiada keputusan lagi.';
+    return;
+  }
+
+  matches.forEach(match => {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+
+    const playerIGN = document.createElement('h3');
+    playerIGN.textContent = match.player_ign || 'IGN tidak tersedia';
+
+    const opponent = document.createElement('p');
+    opponent.textContent = 'Lawan: ' + match.opponent_name;
+
+    const score = document.createElement('div');
+    score.className = 'score';
+    score.innerHTML = `
+      <span>${match.player_goals}</span>
+      <span class="score-number">VS</span>
+      <span>${match.opponent_goals}</span>
+    `;
+
+    const status = document.createElement('span');
+    status.className = 'status';
+    status.textContent = (match.status || 'pending').toUpperCase();
+
+    card.appendChild(playerIGN);
+    card.appendChild(opponent);
+    card.appendChild(score);
+    card.appendChild(status);
+
+    // PAPAR SCREENSHOT
+    if (match.screenshot_url) {
+      const proofTitle = document.createElement('p');
+      proofTitle.textContent = 'SCREENSHOT BUKTI';
+
+      const proof = document.createElement('a');
+      proof.href = match.screenshot_url;
+      proof.target = '_blank';
+      proof.rel = 'noopener noreferrer';
+
+      const image = document.createElement('img');
+      image.src = match.screenshot_url;
+      image.className = 'proof-image';
+      image.alt = 'Bukti keputusan perlawanan';
+
+      proof.appendChild(image);
+      card.appendChild(proofTitle);
+      card.appendChild(proof);
+    } else {
+      const noProof = document.createElement('p');
+      noProof.textContent = 'Tiada screenshot bukti.';
+      card.appendChild(noProof);
+    }
+
+    // BUTANG ADMIN
+    if (match.status === 'pending') {
+      const buttons = document.createElement('div');
+      buttons.className = 'action-buttons';
+
+      ['approved', 'rejected'].forEach(newStatus => {
+        const button = document.createElement('button');
+
+        button.textContent =
+          newStatus === 'approved' ? 'APPROVE' : 'REJECT';
+
+        button.className =
+          newStatus === 'approved' ? 'approve' : 'reject';
+
+        button.addEventListener('click', async () => {
+          const confirmAction = confirm(
+            newStatus === 'approved'
+              ? 'Luluskan keputusan ini?'
+              : 'Tolak keputusan ini?'
+          );
+
+          if (!confirmAction) return;
+
+          button.disabled = true;
+
+     let error;
+
+if (newStatus === 'approved') {
+  // APPROVE: kemas kini statistik melalui fungsi SQL
+  const result = await supabase.rpc('approve_match_result', {
+    p_match_id: match.id
+  });
+
+  error = result.error;
+
+} else {
+  // REJECT: hanya tukar status
+  const result = await supabase
+    .from('match_results')
+    .update({ status: 'rejected' })
+    .eq('id', match.id)
+    .eq('status', 'pending');
+
+  error = result.error;
+}
+
+if (error) {
+  alert('Gagal: ' + error.message);
+  button.disabled = false;
+  return;
+}
+
+alert(
+  newStatus === 'approved'
+    ? 'Result diluluskan dan statistik pemain dikemas kini!'
+    : 'Result telah ditolak.'
+);
+
+await loadMatches();
+
+          if (error) {
+            alert('Gagal: ' + error.message);
+            button.disabled = false;
+            return;
+          }
+
+          if (!data || data.length === 0) {
+            alert('Result ini sudah diproses.');
+          }
+
+          await loadMatches();
+        });
+
+        buttons.appendChild(button);
+      });
+
+      card.appendChild(buttons);
+    }
+
+    resultList.appendChild(card);
+  });
+}
+
+// MULAKAN HALAMAN
+if (await checkAdmin()) {
+  await loadMatches();
+}
+</script></body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRG | Manage Claims</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 15px;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #35000d, #080808 60%);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.claim-admin {
+  max-width: 850px;
+  margin: 30px auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  color: #ff2448;
+  letter-spacing: 2px;
+}
+
+.header p {
+  color: #999;
+  font-size: 13px;
+}
+
+.claim-card {
+  background: linear-gradient(145deg, #1b1b21, #0d0d10);
+  border: 1px solid #4b1722;
+  border-left: 4px solid #e50925;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.3);
+}
+
+.claim-card h3 {
+  color: #ff405c;
+  margin-top: 0;
+}
+
+.claim-card p {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.claim-card input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: #101014;
+  color: white;
+}
+
+.claim-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.claim-actions button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.approve-btn {
+  background: #087d43;
+}
+
+.reject-btn {
+  background: #b00025;
+}
+
+.status {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.pending {
+  color: #ffc94a;
+  background: #382b0b;
+}
+
+.approved {
+  color: #4dff9a;
+  background: #103321;
+}
+
+.rejected {
+  color: #ff536b;
+  background: #3b1019;
+}
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #aaa;
+  text-decoration: none;
+}
+
+#adminMessage {
+  text-align: center;
+  color: #ff405c;
+}
+</style>
+</head>
+
+<body>
+
+<main class="claim-admin">
+
+  <div class="header">
+    <h1>MRG CLAIM MANAGEMENT</h1>
+    <p>ADMIN CONTROL PANEL</p>
+  </div>
+
+  <p id="adminMessage">Memuatkan tuntutan...</p>
+
+  <div id="adminClaimList"></div>
+
+  <a href="index.html" class="back-link">
+    ← Kembali ke Homepage
+  </a>
+
+</main>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+// ADMIN LOGIN CHECK
+const { data: { user }, error } =
+  await supabase.auth.getUser();
+
+if (error || !user) {
+  window.location.href = 'signup.html';
+} else {
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || profile.role !== 'admin') {
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+  }
+}
+
+// LOAD ALL CLAIMS
+async function loadAdminClaims() {
+  const list = document.getElementById('adminClaimList');
+  const message = document.getElementById('adminMessage');
+
+  message.textContent = 'Memuatkan tuntutan...';
+  list.innerHTML = '';
+
+  const { data: claims, error } = await supabase
+    .from('allowance_claims')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    message.textContent = 'Ralat: ' + error.message;
+    return;
+  }
+
+  message.textContent = '';
+
+  if (!claims || claims.length === 0) {
+    message.textContent = 'Tiada tuntutan elaun.';
+    return;
+  }
+
+  claims.forEach(claim => {
+    const card = document.createElement('div');
+    card.className = 'claim-card';
+
+    const title = document.createElement('h3');
+    title.textContent = claim.ign;
+
+    const details = document.createElement('p');
+    details.textContent =
+      'Pemain: ' + claim.player_name +
+      ' | Kejohanan: ' + claim.tournament_name +
+      ' | Kedudukan: ' + claim.placement;
+
+    const status = document.createElement('span');
+    status.className = 'status ' + claim.status;
+    status.textContent = claim.status.toUpperCase();
+
+    card.append(title, details, status);
+
+    if (claim.status === 'pending') {
+      const amount = document.createElement('input');
+      amount.type = 'number';
+      amount.min = '0';
+      amount.step = '0.01';
+      amount.placeholder = 'Masukkan jumlah elaun (RM)';
+      amount.value = claim.allowance_amount ?? '';
+
+      const actions = document.createElement('div');
+      actions.className = 'claim-actions';
+
+      const approve = document.createElement('button');
+      approve.className = 'approve-btn';
+      approve.textContent = 'APPROVE';
+
+      approve.addEventListener('click', async () => {
+        const value = amount.value.trim();
+
+        if (value === '' || !Number.isFinite(Number(value)) ||
+            Number(value) < 0) {
+          alert('Sila masukkan jumlah elaun yang sah.');
+          return;
+        }
+
+        const { error } = await supabase
+          .from('allowance_claims')
+          .update({
+            allowance_amount: Number(value),
+            status: 'approved'
+          })
+          .eq('id', claim.id)
+          .eq('status', 'pending');
+
+        if (error) {
+          alert('Gagal approve: ' + error.message);
+          return;
+        }
+
+        alert('Tuntutan berjaya diluluskan!');
+        loadAdminClaims();
+      });
+
+      const reject = document.createElement('button');
+      reject.className = 'reject-btn';
+      reject.textContent = 'REJECT';
+
+      reject.addEventListener('click', async () => {
+        if (!confirm('Tolak tuntutan ini?')) return;
+
+        const { error } = await supabase
+          .from('allowance_claims')
+          .update({ status: 'rejected' })
+          .eq('id', claim.id)
+          .eq('status', 'pending');
+
+        if (error) {
+          alert('Gagal reject: ' + error.message);
+          return;
+        }
+
+        alert('Tuntutan telah ditolak.');
+        loadAdminClaims();
+      });
+
+      actions.append(approve, reject);
+      card.append(amount, actions);
+    } else if (claim.status === 'approved') {
+      const amountText = document.createElement('p');
+      amountText.textContent =
+        'Jumlah elaun: RM ' +
+        Number(claim.allowance_amount || 0).toFixed(2);
+      card.appendChild(amountText);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+loadAdminClaims();
+</script>
+<script type="module">
+import { supabase } from './supabase.js';
+
+// ADMIN ACCESS CHECK
+const { data: { user }, error } = await supabase.auth.getUser();
+
+if (error || !user) {
+  window.location.href = 'signup.html';
+} else {
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || profile.role !== 'admin') {
+    alert('Akses Admin sahaja!');
+    window.location.href = 'index.html';
+  } else {
+    loadPlayers();
+  }
+}
+
+const playerForm = document.getElementById('playerForm');
+const playerMessage = document.getElementById('playerMessage');
+
+// LOAD PLAYER LIST
+async function loadPlayers() {
+  const { data: players, error } = await supabase
+    .from('players')
+    .select('*')
+    .order('player_name');
+
+  if (error) {
+    playerMessage.textContent = 'Ralat: ' + error.message;
+    return;
+  }
+
+  const mobile = document.getElementById('mobilePlayers');
+  const consoleList = document.getElementById('consolePlayers');
+
+  mobile.innerHTML = '';
+  consoleList.innerHTML = '';
+
+  players.forEach(player => {
+    const item = document.createElement('div');
+    item.className = 'player-card';
+
+    if (player.photo_url) {
+      const photo = document.createElement('img');
+      photo.src = player.photo_url;
+      photo.alt = player.ign || 'Player';
+      item.appendChild(photo);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'player-info';
+
+    const name = document.createElement('strong');
+    name.textContent = player.ign || 'Unknown IGN';
+
+    const details = document.createElement('span');
+    details.textContent =
+      (player.player_name || '') + ' • ' + player.platform;
+
+    info.appendChild(name);
+    info.appendChild(details);
+    item.appendChild(info);
+
+    const actions = document.createElement('div');
+    actions.className = 'player-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'edit-btn';
+    editBtn.textContent = 'EDIT';
+
+    editBtn.addEventListener('click', async () => {
+      const newName = prompt('Nama pemain:', player.player_name);
+      if (newName === null) return;
+
+      const newIGN = prompt('IGN pemain:', player.ign);
+      if (newIGN === null) return;
+
+      const newPlatform = prompt(
+        'Platform (Mobile atau Console):',
+        player.platform
+      );
+      if (newPlatform === null) return;
+
+      if (
+        !newName.trim() ||
+        !newIGN.trim() ||
+        !['Mobile', 'Console'].includes(newPlatform)
+      ) {
+        alert('Maklumat tidak sah.');
+        return;
+      }
+
+      const { error } = await supabase
+        .from('players')
+        .update({
+          player_name: newName.trim(),
+          ign: newIGN.trim(),
+          platform: newPlatform
+        })
+        .eq('id', player.id);
+
+      if (error) {
+        alert('Gagal edit: ' + error.message);
+        return;
+      }
+
+      alert('Player berjaya dikemaskini!');
+      loadPlayers();
+    });
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.textContent = 'DELETE';
+
+    deleteBtn.addEventListener('click', async () => {
+      if (!confirm('Adakah anda pasti mahu padam player ini?')) return;
+
+      const { error } = await supabase
+        .from('players')
+        .delete()
+        .eq('id', player.id);
+
+      if (error) {
+        alert('Gagal padam: ' + error.message);
+        return;
+      }
+
+      loadPlayers();
+    });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+    item.appendChild(actions);
+
+    if (player.platform === 'Mobile') {
+      mobile.appendChild(item);
+    } else if (player.platform === 'Console') {
+      consoleList.appendChild(item);
+    }
+  });
+
+  if (!mobile.children.length) {
+    mobile.textContent = 'Tiada Player Mobile.';
+  }
+
+  if (!consoleList.children.length) {
+    consoleList.textContent = 'Tiada Player Console.';
+  }
+}
+
+// CONVERT IMAGE TO PNG
+async function convertImageToPNG(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const reader = new FileReader();
+
+    reader.onload = () => image.src = reader.result;
+    reader.onerror = reject;
+
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+
+      canvas.getContext('2d').drawImage(image, 0, 0);
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          reject(new Error('Gagal menukar gambar.'));
+          return;
+        }
+
+        resolve(blob);
+      }, 'image/png');
+    };
+
+    image.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ADD NEW PLAYER
+playerForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  playerMessage.textContent = 'Menyimpan player...';
+
+  const photoFile = document.getElementById('playerPhoto').files[0];
+  let photoUrl = null;
+
+  if (photoFile) {
+    try {
+      const pngBlob = await convertImageToPNG(photoFile);
+      const fileName = Date.now() + '_player.png';
+
+      const { error: uploadError } = await supabase
+        .storage
+        .from('player-photos')
+        .upload(fileName, pngBlob, {
+          contentType: 'image/png',
+          upsert: false
+        });
+
+      if (uploadError) {
+        playerMessage.textContent =
+          'Gagal upload: ' + uploadError.message;
+        return;
+      }
+
+      const { data: photoData } = supabase
+        .storage
+        .from('player-photos')
+        .getPublicUrl(fileName);
+
+      photoUrl = photoData.publicUrl;
+
+    } catch (error) {
+      playerMessage.textContent =
+        'Gagal memproses gambar: ' + error.message;
+      return;
+    }
+  }
+
+  const { error } = await supabase
+    .from('players')
+    .insert({
+      player_name: document.getElementById('playerName').value.trim(),
+      ign: document.getElementById('gameId').value.trim(),
+      platform: document.getElementById('platform').value,
+      photo_url: photoUrl
+    });
+
+  if (error) {
+    playerMessage.textContent = 'Gagal: ' + error.message;
+    return;
+  }
+
+  playerMessage.textContent = 'Player berjaya disimpan!';
+  playerForm.reset();
+  loadPlayers();
+});
+</script>
+</body>
+</html>
+</body>
+</html>

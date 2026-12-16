@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRG | Manage Rankings</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #08080c;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.back-home {
+  display: inline-block;
+  padding: 12px 18px;
+  margin-bottom: 25px;
+  color: white;
+  background: #17171e;
+  border: 1px solid #e50925;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h1 span {
+  color: #e50925;
+}
+
+.subtitle {
+  color: #888;
+  margin-bottom: 30px;
+}
+
+.ranking-section {
+  margin-top: 35px;
+}
+
+.ranking-section h2 {
+  color: #e50925;
+  border-bottom: 1px solid #292932;
+  padding-bottom: 12px;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.podium-card {
+  background: #111116;
+  border: 1px solid #292932;
+  border-radius: 12px;
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.podium-card h3 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.podium-card strong {
+  color: #e50925;
+  font-size: 24px;
+}
+
+.podium-card p {
+  color: #999;
+  font-size: 12px;
+}
+
+.ranking-list {
+  display: grid;
+  gap: 10px;
+}
+
+.ranking-card {
+  display: grid;
+  grid-template-columns: 45px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #111116;
+  border: 1px solid #292932;
+  border-radius: 10px;
+}
+
+.rank-number {
+  color: #e50925;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.player-photo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e50925;
+  box-shadow: 0 0 10px rgba(229,9,37,0.4);
+  flex-shrink: 0;
+}
+
+.podium-card img {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e50925;
+  margin: 10px auto;
+}
+
+.player-info h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.player-info p,
+.player-stats {
+  margin: 0;
+  color: #999;
+  font-size: 12px;
+}
+
+.player-stats {
+  text-align: right;
+  line-height: 1.7;
+}
+
+.loading {
+  color: #888;
+  padding: 20px;
+  background: #111116;
+  border-radius: 10px;
+}
+
+@media(max-width:550px) {
+  body {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  .podium {
+    gap: 8px;
+  }
+
+  .podium-card {
+    padding: 14px 6px;
+  }
+
+  .ranking-card {
+    grid-template-columns: 35px 1fr auto;
+    padding: 12px 9px;
+    gap: 8px;
+  }
+
+  .player-stats {
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="back-home">
+← BACK TO HOMEPAGE
+</a>
+
+<h1>MANAGE <span>RANKINGS</span></h1>
+
+<p class="subtitle">
+Pantau kedudukan dan prestasi pemain MRG ESPORTS.
+</p>
+
+<section class="ranking-section">
+<h2>MOBILE RANKING</h2>
+<div id="mobilePodium" class="podium"></div>
+<div id="mobileRanking" class="ranking-list">
+<div class="loading">Memuatkan Mobile Ranking...</div>
+</div>
+</section>
+
+<section class="ranking-section">
+<h2>CONSOLE RANKING</h2>
+<div id="consolePodium" class="podium"></div>
+<div id="consoleRanking" class="ranking-list">
+<div class="loading">Memuatkan Console Ranking...</div>
+</div>
+</section>
+
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+// SEMAK AKSES ADMIN
+async function checkAdmin() {
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error || !user) {
+    window.location.href = 'signup.html';
+    return false;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+  if (profileError || profile.role !== 'admin') {
+    alert('Akses Admin sahaja.');
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+    return false;
+  }
+
+  return true;
+}
+
+// PAPAR RANKING
+async function loadRankings() {
+  const mobileRanking = document.getElementById('mobileRanking');
+  const consoleRanking = document.getElementById('consoleRanking');
+
+  mobileRanking.textContent = 'Memuatkan Mobile Ranking...';
+  consoleRanking.textContent = 'Memuatkan Console Ranking...';
+
+  const { data: players, error } = await supabase
+    .from('players')
+    .select('*')
+    .order('wins', { ascending: false });
+
+  if (error) {
+    mobileRanking.textContent = 'Ralat: ' + error.message;
+    consoleRanking.textContent = 'Ralat: ' + error.message;
+    return;
+  }
+
+  function getStats(player) {
+    const wins = Number(player.wins || 0);
+    const losses = Number(player.losses || 0);
+    const draws = Number(player.draws || 0);
+    const total = wins + losses + draws;
+    const rate = total > 0
+      ? ((wins / total) * 100).toFixed(1)
+      : '0.0';
+
+    return { wins, losses, draws, rate };
+  }
+
+  function renderRanking(platform, rankingId, podiumId) {
+    const ranking = document.getElementById(rankingId);
+    const podium = document.getElementById(podiumId);
+
+    ranking.innerHTML = '';
+    podium.innerHTML = '';
+
+    const list = players
+      .filter(player => player.platform === platform)
+      .sort((a, b) => Number(b.wins || 0) - Number(a.wins || 0));
+
+    list.slice(3).forEach((player, index) => {
+      const stats = getStats(player);
+
+      const item = document.createElement('div');
+      item.className = 'ranking-card';
+
+      const rank = document.createElement('div');
+      rank.className = 'rank-number';
+      rank.textContent = '#' + (index + 4);
+
+      const info = document.createElement('div');
+      info.className = 'player-info';
+
+      const name = document.createElement('h3');
+      name.textContent = player.ign || 'Unknown Player';
+
+      const details = document.createElement('p');
+      details.textContent = platform;
+
+     if (player.photo_url) {
+  const photo = document.createElement('img');
+  photo.src = player.photo_url;
+  photo.alt = player.ign || 'Player';
+  photo.className = 'player-photo';
+  info.appendChild(photo);
+}
+
+info.appendChild(name);
+info.appendChild(details);
+
+      const numbers = document.createElement('div');
+      numbers.className = 'player-stats';
+      numbers.textContent =
+        stats.wins + ' W | ' +
+        stats.losses + ' L | ' +
+        stats.draws + ' D | ' +
+        stats.rate + '% WR';
+
+      item.appendChild(rank);
+      item.appendChild(info);
+      item.appendChild(numbers);
+
+      ranking.appendChild(item);
+    });
+
+
+    list.slice(0, 3).forEach((player, index) => {
+      const stats = getStats(player);
+
+      const card = document.createElement('div');
+      card.className = 'podium-card';
+
+      const name = document.createElement('h3');
+      name.textContent = player.ign || 'Unknown Player';
+
+    const wins = document.createElement('p');
+wins.textContent = 'WINS: ' + stats.wins;
+
+const losses = document.createElement('p');
+losses.textContent = 'LOSSES: ' + stats.losses;
+
+const draws = document.createElement('p');
+draws.textContent = 'DRAWS: ' + stats.draws;
+
+const rate = document.createElement('p');
+rate.textContent = stats.rate + '% WIN RATE';
+
+if (player.photo_url) {
+  const photo = document.createElement('img');
+  photo.src = player.photo_url;
+  photo.alt = player.ign || 'Player';
+  card.appendChild(photo);
+}
+
+card.appendChild(name);
+card.appendChild(wins);
+card.appendChild(losses);
+card.appendChild(draws);
+card.appendChild(rate);
+
+      podium.appendChild(card);
+    });
+
+    if (list.length === 0) {
+      ranking.textContent = 'Tiada ranking ' + platform + '.';
+    }
+
+    if (list.length === 0) {
+      podium.textContent = 'Belum ada Top 3.';
+    }
+  }
+
+  renderRanking('Mobile', 'mobileRanking', 'mobilePodium');
+  renderRanking('Console', 'consoleRanking', 'consolePodium');
+}
+
+// MULAKAN HALAMAN
+if (await checkAdmin()) {
+  await loadRankings();
+}
+</script></body>
+</html>

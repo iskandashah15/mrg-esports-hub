@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRG ESPORTS - Player Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #101014;
+      color: white;
+      padding: 20px;
+    }
+
+    header {
+      background: #24242c;
+      border-left: 5px solid #e50925;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      color: #e50925;
+    }
+
+    header p {
+      color: #bbb;
+      margin-top: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .card, .section {
+      background: #24242c;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      border-bottom: 3px solid #e50925;
+    }
+
+    .card h3 {
+      color: #bbb;
+      font-size: 14px;
+    }
+
+    .card p {
+      font-size: 27px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    button {
+      background: #e50925;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+  /* MRG NEON RANKING PODIUM */
+.ranking-podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 25px 0;
+  padding: 20px 10px;
+  background: #09090d;
+  border: 1px solid #e50925;
+  border-radius: 15px;
+  box-shadow: 0 0 15px #e5092540;
+}
+
+.podium-card {
+  flex: 1;
+  max-width: 150px;
+  padding: 15px 8px;
+  text-align: center;
+  background: linear-gradient(180deg, #22222b, #101014);
+  border: 1px solid #555;
+  border-radius: 12px;
+  color: white;
+}
+
+.podium-card.first {
+  border: 2px solid gold;
+  box-shadow: 0 0 18px #ffd70055;
+  min-height: 190px;
+}
+
+.podium-card.second {
+  border: 2px solid silver;
+  box-shadow: 0 0 15px #c0c0c055;
+  min-height: 160px;
+}
+
+.podium-card.third {
+  border: 2px solid #cd7f32;
+  box-shadow: 0 0 15px #cd7f3255;
+  min-height: 145px;
+}
+
+.podium-card.second {
+  order: 1;
+}
+
+.podium-card.first {
+  order: 2;
+}
+
+.podium-card.third {
+  order: 3;
+}.podium-card img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #e50925;
+  margin: 8px auto;
+}
+
+.podium-medal {
+  font-size: 28px;
+}
+
+.podium-card h4 {
+  font-size: 13px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.podium-card p {
+  font-size: 11px;
+  margin: 5px 0;
+  /* MRG PLAYER STATISTICS */
+.player-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat-card {
+  background: linear-gradient(145deg, #20202a, #09090d);
+  border: 1px solid #e50925;
+  border-radius: 12px;
+  padding: 18px 10px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 0 12px #e5092530;
+  animation: statGlow 2s infinite alternate;
+}
+
+.stat-card h3 {
+  color: #ccc;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.stat-card p {
+  color: #e50925;
+  font-size: 26px;
+  font-weight: bold;
+}
+  /* MRG PREMIUM PLAYER RANKING */
+#playerMobileRanking,
+#playerConsoleRanking {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+
+#playerMobileRanking > div,
+#playerConsoleRanking > div {
+  padding: 16px;
+  background: linear-gradient(145deg, #191920, #09090d);
+  border: 1px solid #e50925;
+  border-radius: 12px;
+  color: white;
+  box-shadow: 0 0 12px #e5092530;
+  transition: 0.3s;
+}
+
+#playerMobileRanking > div:hover,
+#playerConsoleRanking > div:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 0 25px #e50925cc;
+  border-color: #ff334f;
+}
+
+#playerMobileRanking img,
+#playerConsoleRanking img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #e50925;
+}
+}@keyframes statGlow {
+  from {
+    box-shadow: 0 0 8px #e5092530;
+    border-color: #e50925;
+  }
+
+  to {
+    box-shadow: 0 0 22px #e50925cc;
+    border-color: #ff334f;
+  }
+}/* MRG PLAYER STATS MOBILE */
+@media (max-width: 550px) {
+  .player-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-card p {
+    font-size: 24px;
+  }
+}</style>
+<style>
+.mrg-music-box {
+  background: #101014;
+  border: 1px solid #e50925;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 350px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(229, 9, 37, 0.2);
+}
+
+.mrg-music-box h3 {
+  color: #e50925;
+  font-size: 16px;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+
+.mrg-music-box button {
+  background: #e50925;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.mrg-music-box button:hover {
+  background: #b8071d;
+}
+
+.mrg-music-box label {
+  display: block;
+  color: #ccc;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.mrg-music-box input[type="range"] {
+  width: 100%;
+  accent-color: #e50925;
+}
+/* MRG PREMIUM CLAIM ELAUN */
+
+.mrg-claim-section {
+  background: linear-gradient(145deg, #15151b, #080808);
+  border: 1px solid #8d1728;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 0 20px rgba(229, 9, 37, 0.12);
+}
+
+.mrg-claim-section h2 {
+  color: #fff;
+  border-bottom: 2px solid #e50925;
+  padding-bottom: 12px;
+}
+
+.mrg-claim-section p {
+  color: #aaa;
+}
+
+.mrg-claim-section label {
+  display: block;
+  color: #e5e5e5;
+  font-weight: bold;
+  margin: 18px 0 8px;
+}
+
+.mrg-claim-section input,
+.mrg-claim-section select {
+  width: 100%;
+  padding: 14px;
+  box-sizing: border-box;
+  background: #222229;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 9px;
+  outline: none;
+}
+
+.mrg-claim-section input:focus,
+.mrg-claim-section select:focus {
+  border-color: #e50925;
+  box-shadow: 0 0 10px #e5092544;
+}
+
+.mrg-claim-section input[readonly] {
+  background: #18181d;
+  color: #aaa;
+}
+
+.mrg-claim-section button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 15px;
+  background: linear-gradient(135deg, #e50925, #790014);
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+.mrg-claim-section button:hover {
+  box-shadow: 0 0 18px #e5092580;
+}
+</style></head>
+
+<body>
+<!-- MRG GAMING MUSIC -->
+<div class="mrg-music-box">
+  <h3>🎵 MRG GAMING MUSIC</h3>
+
+  <audio id="mrgMusic" loop>
+    <source src="music/gaming.mp3" type="audio/mpeg">
+  </audio>
+
+  <button id="musicToggle">▶ PLAY MUSIC</button>
+<button id="musicMute">🔇 MUTE</button>
+  <label for="musicVolume">VOLUME</label>
+  <input
+    type="range"
+    id="musicVolume"
+    min="0"
+    max="1"
+    step="0.1"
+    value="0.5"
+  >
+</div>
+  <header>
+    <h1>MRG ESPORTS HUB</h1>
+    <p>PLAYER DASHBOARD | eFootball 2027</p>
+  </header>
+
+  <h2>Dashboard Player</h2>
+  <p style="color:#bbb;margin:10px 0 20px;">
+    Selamat datang ke MRG ESPORTS HUB!
+  </p>
+
+  <div class="stats">
+    <div class="card">
+      <h3>Jumlah Menang</h3>
+      <p>0</p>
+    </div>
+
+    <div class="card">
+      <h3>Jumlah Seri</h3>
+      <p>0</p>
+    </div>
+
+    <div class="card">
+      <h3>Jumlah Kalah</h3>
+      <p>0</p>
+    </div>
+
+    <div class="card">
+      <h3>Win Rate</h3>
+      <p>0%</p>
+    </div>
+  </div>
+
+  <div class="section" id="player-result">
+  <h2>Hantar Keputusan Perlawanan</h2>
+
+  <form id="matchForm">
+    <label>Nama Lawan</label>
+    <input type="text" id="opponent" required
+      placeholder="Masukkan nama lawan"
+      style="width:100%;padding:12px;margin:10px 0;">
+
+    <label>Gol Anda</label>
+    <input type="number" id="playerGoals" min="0" required
+      style="width:100%;padding:12px;margin:10px 0;">
+
+    <label>Gol Lawan</label>
+    <input type="number" id="opponentGoals" min="0" required
+      style="width:100%;padding:12px;margin:10px 0;">
+
+    <label>Screenshot Bukti</label>
+    <input type="file" id="screenshot" accept="image/*"
+      style="width:100%;padding:12px;margin:10px 0;">
+
+    <button type="submit">HANTAR KEPUTUSAN</button>
+  </form>
+
+  <p id="matchMessage" style="margin-top:15px;"></p>
+</div>
+
+<div class="section" id="player-ranking">
+    <h2>Kedudukan Ranking</h2>
+    <p>Semak kedudukan anda dalam pasukan.</p>
+    <button>Lihat Ranking</button>
+  </div>
+
+  <div class="section">
+    <h2>Tournament</h2>
+    <p>Lihat kejohanan yang akan datang.</p>
+    <button>Lihat Tournament</button>
+  </div>
+
+ <!-- MRG CLAIM ELAUN -->
+<div class="section mrg-claim-section" id="player-claim">
+
+  <h2>💰 MRG CLAIM ELAUN</h2>
+  <p>Hantar tuntutan elaun kejohanan anda.</p>
+
+  <form id="claimForm">
+
+    <label>NAMA IGN</label>
+<input
+  type="text"
+  id="claimIGN"
+  placeholder="Masukkan nama IGN anda"
+  required
+>
+
+    <label>NAMA KEJOHANAN</label>
+    <input
+      type="text"
+      id="claimTournament"
+      placeholder="Masukkan nama kejohanan"
+      required
+    >
+
+    <label>TEMPAT KEBERAPA</label>
+    <select id="claimPosition" required>
+      <option value="">Pilih kedudukan</option>
+      <option value="Juara (Tempat Pertama)">🥇 Juara (Tempat Pertama)</option>
+      <option value="Naib Juara (Tempat Kedua)">🥈 Naib Juara (Tempat Kedua)</option>
+      <option value="Tempat Ketiga">🥉 Tempat Ketiga</option>
+      <option value="Tempat Keempat">Tempat Keempat</option>
+    </select>
+
+    <button type="submit">HANTAR CLAIM ELAUN</button>
+
+    <p id="claimMessage"></p>
+
+  </form>
+
+</div>
+<div class="section">
+  <h2>🏆 TOURNAMENT ANNOUNCEMENT</h2>
+  <div id="playerTournamentList">
+    Memuatkan tournament...
+  </div>
+</div>
+  <!-- MRG PLAYER RANKING -->
+<div class="section">
+  <!-- MRG PLAYER STATISTICS -->
+<div class="player-stats">
+  <div class="stat-card">
+    <h3>👥 TOTAL PLAYERS</h3>
+    <p id="totalPlayers">0</p>
+  </div>
+
+  <div class="stat-card">
+    <h3>🏆 TOTAL WINS</h3>
+    <p id="totalWins">0</p>
+  </div>
+
+  <div class="stat-card">
+    <h3>📊 AVG WIN RATE</h3>
+    <p id="averageWinRate">0%</p>
+  </div>
+</div>
+  <h2>🏆 MRG PLAYER RANKING</h2>
+
+  <h3>📱 MOBILE RANKING</h3>
+  <div id="playerMobilePodium" class="ranking-podium"></div>
+  <div id="playerMobileRanking">
+    Memuatkan Mobile Ranking...
+  </div>
+
+  <h3>🎮 CONSOLE RANKING</h3>
+ <div id="playerConsolePodium" class="ranking-podium"></div>
+  <div id="playerConsoleRanking">
+    Memuatkan Console Ranking...
+  </div>
+</div><script type="module">
+    import { supabase } from './supabase.js';
+
+const { data: { user }, error } =
+  await supabase.auth.getUser();
+
+if (error || !user) {
+  window.location.href = 'index.html';
+} else {
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role, player_name')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || !profile || profile.role !== 'player') {
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+  } else {
+
+    // CARI IGN BERDASARKAN PLAYER_NAME PROFILE
+    const { data: player, error: playerError } = await supabase
+      .from('players')
+      .select('ign')
+      .eq('player_name', profile.player_name)
+      .maybeSingle();
+
+    const claimIGN = document.getElementById('claimIGN');
+
+    if (playerError) {
+      console.log('IGN Error:', playerError.message);
+    } else if (player && claimIGN) {
+      claimIGN.value = player.ign || '';
+    } else {
+      console.log('Rekod IGN pemain tidak dijumpai.');
+    }
+  }
+}
+  // MRG PLAYER DASHBOARD RANKING
+async function loadPlayerRankings() {
+
+  const { data: players, error } = await supabase
+    .from('players')
+    .select('*')
+    .order('wins', { ascending: false });
+
+  if (error) {
+    console.log('Player ranking error:', error.message);
+    return;
+  }
+  // MRG PLAYER STATISTICS
+  const totalPlayers = players.length;
+
+  const totalWins = players.reduce(
+    (sum, player) => sum + Number(player.wins || 0), 0
+  );
+
+  let totalWinRate = 0;
+
+  players.forEach((player) => {
+    const wins = Number(player.wins || 0);
+    const losses = Number(player.losses || 0);
+    const draws = Number(player.draws || 0);
+    const total = wins + losses + draws;
+
+    if (total > 0) {
+      totalWinRate += (wins / total) * 100;
+    }
+  });
+
+  const averageWinRate = totalPlayers > 0
+    ? (totalWinRate / totalPlayers).toFixed(1)
+    : '0.0';
+
+ function animateStat(id, target, suffix = '') {
+  const element = document.getElementById(id);
+  let current = 0;
+  const increment = Math.max(1, Math.ceil(Number(target) / 50));
+
+  const timer = setInterval(() => {
+    current += increment;
+
+    if (current >= Number(target)) {
+      current = Number(target);
+      clearInterval(timer);
+    }
+
+    element.textContent = current + suffix;
+  }, 25);
+}
+
+animateStat('totalPlayers', totalPlayers);
+animateStat('totalWins', totalWins);
+animateStat('averageWinRate', averageWinRate, '%');
+  console.log('JUMLAH PEMAIN:', players.length);
+console.log('DATA PEMAIN:', players);
+
+  const mobileRanking = document.getElementById('playerMobileRanking');
+  const consoleRanking = document.getElementById('playerConsoleRanking');
+
+  const mobilePodium = document.getElementById('playerMobilePodium');
+  const consolePodium = document.getElementById('playerConsolePodium');
+
+  mobileRanking.innerHTML = '';
+  consoleRanking.innerHTML = '';
+  mobilePodium.innerHTML = '';
+  consolePodium.innerHTML = '';
+
+  let mobilePosition = 0;
+  let consolePosition = 0;
+
+  players.forEach((player) => {
+
+    const wins = Number(player.wins || 0);
+    const losses = Number(player.losses || 0);
+    const draws = Number(player.draws || 0);
+
+    const total = wins + losses + draws;
+    const rate = total > 0
+      ? ((wins / total) * 100).toFixed(1)
+      : '0.0';
+
+    const item = document.createElement('div');
+
+    item.style.padding = '12px';
+    item.style.margin = '8px 0';
+    item.style.background = '#101014';
+    item.style.border = '1px solid #e50925';
+    item.style.borderRadius = '10px';
+    item.style.color = 'white';
+
+    const photo = document.createElement('img');
+
+    if (player.photo_url) {
+      photo.src = player.photo_url;
+      photo.style.width = '40px';
+      photo.style.height = '40px';
+      photo.style.objectFit = 'cover';
+      photo.style.borderRadius = '50%';
+      item.appendChild(photo);
+    }
+
+    const text = document.createElement('p');
+
+    text.style.marginTop = '8px';
+    text.textContent =
+      (player.ign || 'Unknown Player') +
+      ' | Menang: ' + wins +
+      ' | Kalah: ' + losses +
+      ' | Seri: ' + draws +
+      ' | Win Rate: ' + rate + '%';
+
+    item.appendChild(text);
+
+    if (player.platform === 'Mobile') {
+      mobilePosition++;
+      const rankBadge = document.createElement('span');
+rankBadge.textContent = '#' + mobilePosition;
+rankBadge.style.display = 'inline-block';
+rankBadge.style.background = '#e50925';
+rankBadge.style.color = 'white';
+rankBadge.style.padding = '5px 12px';
+rankBadge.style.borderRadius = '20px';
+rankBadge.style.fontWeight = 'bold';
+rankBadge.style.marginBottom = '10px';
+item.prepend(rankBadge);
+      mobileRanking.appendChild(item);
+
+    } else if (player.platform === 'Console') {
+      consolePosition++;
+    const rankBadge = document.createElement('span');
+rankBadge.textContent = '#' + mobilePosition;
+rankBadge.style.display = 'inline-block';
+rankBadge.style.background = '#e50925';
+rankBadge.style.color = 'white';
+rankBadge.style.padding = '5px 12px';
+rankBadge.style.borderRadius = '20px';
+rankBadge.style.fontWeight = 'bold';
+rankBadge.style.marginBottom = '10px';
+item.prepend(rankBadge);
+      consoleRanking.appendChild(item);
+    }
+  });
+function createPlayerPodium(platform, podiumId) {
+    const podium = document.getElementById(podiumId);
+    if (!podium) return;
+
+    podium.innerHTML = '';
+
+    const topPlayers = players
+      .filter(player => player.platform === platform)
+      .slice(0, 3);
+
+    const medals = ['🥈', '🥇', '🥉'];
+    const positions = ['second', 'first', 'third'];
+
+    topPlayers.forEach((player, index) => {
+      const wins = Number(player.wins || 0);
+      const losses = Number(player.losses || 0);
+      const draws = Number(player.draws || 0);
+      const total = wins + losses + draws;
+
+      const rate = total > 0
+        ? ((wins / total) * 100).toFixed(1)
+        : '0.0';
+
+      const card = document.createElement('div');
+      card.className = 'podium-card ' + positions[index];
+
+      const medal = document.createElement('div');
+      medal.className = 'podium-medal';
+      medal.textContent = medals[index];
+      card.appendChild(medal);
+
+      if (player.photo_url) {
+        const photo = document.createElement('img');
+        photo.src = player.photo_url;
+        photo.alt = player.ign || 'Player';
+        card.appendChild(photo);
+      }
+
+      const name = document.createElement('h4');
+      name.textContent = player.ign || 'Unknown Player';
+      card.appendChild(name);
+
+      const stats = document.createElement('p');
+      stats.textContent = wins + ' WINS';
+      card.appendChild(stats);
+
+      const winRate = document.createElement('p');
+      winRate.textContent = rate + '% WIN RATE';
+      card.appendChild(winRate);
+
+      podium.appendChild(card);
+    });
+  }
+
+  createPlayerPodium('Mobile', 'playerMobilePodium');
+  createPlayerPodium('Console', 'playerConsolePodium');
+  if (!mobileRanking.children.length) {
+    mobileRanking.textContent = 'Tiada ranking Mobile.';
+  }
+
+  if (!consoleRanking.children.length) {
+    consoleRanking.textContent = 'Tiada ranking Console.';
+  }
+}
+
+loadPlayerRankings();
+
+// MRG CLAIM ELAUN SUBMISSION
+const claimForm = document.getElementById('claimForm');
+const claimMessage = document.getElementById('claimMessage');
+
+claimForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  claimMessage.textContent = 'Sedang menghantar tuntutan...';
+
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) {
+    claimMessage.textContent = 'Sila login semula.';
+    return;
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('player_name')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || !profile) {
+    claimMessage.textContent = 'Profil pemain tidak dijumpai.';
+    return;
+  }
+
+  const { data: player, error: playerError } = await supabase
+    .from('players')
+    .select('ign')
+    .eq('player_name', profile.player_name)
+    .maybeSingle();
+
+  if (playerError || !player || !player.ign) {
+    claimMessage.textContent = 'IGN pemain tidak dijumpai.';
+    return;
+  }
+
+  const tournament = document.getElementById('claimTournament').value.trim();
+  const position = document.getElementById('claimPosition').value;
+
+  const { error } = await supabase
+    .from('allowance_claims')
+    .insert({
+      user_id: user.id,
+      player_name: profile.player_name,
+      ign: players.ign,
+      tournament_name: tournament,
+      placement: position
+    });
+
+  if (error) {
+    claimMessage.textContent = 'Gagal menghantar: ' + error.message;
+    return;
+  }
+
+  claimMessage.textContent = 'Tuntutan berjaya dihantar! Status: PENDING.';
+  claimForm.reset();
+
+  document.getElementById('claimIGN').value = player.ign;
+});
+
+const matchForm = document.getElementById('matchForm');
+  const matchMessage = document.getElementById('matchMessage');
+
+  matchForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    matchMessage.textContent = 'Sedang menghantar...';
+
+    const { data: { user }, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !user) {
+      matchMessage.textContent = 'Sila login semula.';
+      return;
+    }
+
+    const opponent = document.getElementById('opponent').value;
+    const playerGoals = Number(document.getElementById('playerGoals').value);
+    const opponentGoals = Number(document.getElementById('opponentGoals').value);
+
+    const { error } = await supabase
+      .from('match_results')
+      .insert({
+        player_id: user.id,
+        opponent_name: opponent,
+        player_goals: playerGoals,
+        opponent_goals: opponentGoals
+      });
+
+    if (error) {
+      matchMessage.textContent = 'Gagal: ' + error.message;
+      return;
+    }
+
+    matchMessage.textContent = 'Keputusan berjaya dihantar!';
+    matchForm.reset();
+  });async function loadPlayerTournaments() {
+  const list = document.getElementById('playerTournamentList');
+
+  const { data: tournaments, error } = await supabase
+    .from('tournaments')
+    .select('id, tournament_name, logo_url')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = 'Ralat: ' + error.message;
+    return;
+  }
+
+  list.innerHTML = '';
+
+  if (!tournaments || tournaments.length === 0) {
+    list.textContent = 'Belum ada tournament.';
+    return;
+  }
+
+  tournaments.forEach(tournament => {
+    const card = document.createElement('div');
+    card.style.display = 'flex';
+    card.style.alignItems = 'center';
+    card.style.gap = '12px';
+    card.style.padding = '15px';
+    card.style.margin = '10px 0';
+    card.style.background = '#101014';
+    card.style.borderRadius = '10px';
+
+    const logo = document.createElement('img');
+    logo.src = tournament.logo_url;
+    logo.style.width = '70px';
+    logo.style.height = '70px';
+    logo.style.objectFit = 'contain';
+
+    const name = document.createElement('h3');
+    name.textContent = tournament.tournament_name;
+
+    card.appendChild(logo);
+    card.appendChild(name);
+    list.appendChild(card);
+  });
+}
+
+loadPlayerTournaments();</script>
+
+<script>
+const mrgMusic = document.getElementById("mrgMusic");
+const musicToggle = document.getElementById("musicToggle");
+const musicVolume = document.getElementById("musicVolume");
+const musicMute = document.getElementById("musicMute");
+
+// Butang Mute / Unmute
+musicMute.addEventListener("click", function () {
+  mrgMusic.muted = !mrgMusic.muted;
+
+  if (mrgMusic.muted) {
+    musicMute.textContent = "🔊 UNMUTE";
+  } else {
+    musicMute.textContent = "🔇 MUTE";
+  }
+});
+mrgMusic.volume = 0.5;
+
+// Butang Play / Pause
+musicToggle.addEventListener("click", async function () {
+  if (mrgMusic.paused) {
+    try {
+      await mrgMusic.play();
+      musicToggle.textContent = "⏸ PAUSE MUSIC";
+    } catch (error) {
+      alert("Muzik belum tersedia. Pastikan fail gaming.mp3 sudah dimasukkan.");
+    }
+  } else {
+    mrgMusic.pause();
+    musicToggle.textContent = "▶ PLAY MUSIC";
+  }
+});
+
+// Kawalan volume
+musicVolume.addEventListener("input", function () {
+  mrgMusic.volume = Number(musicVolume.value);
+});
+
+// Jika muzik tamat atau dihentikan
+mrgMusic.addEventListener("pause", function () {
+  musicToggle.textContent = "▶ PLAY MUSIC";
+});
+
+mrgMusic.addEventListener("play", function () {
+  musicToggle.textContent = "⏸ PAUSE MUSIC";
+});
+/* Cuba mainkan muzik secara automatik */
+window.addEventListener("load", async function () {
+  try {
+    await mrgMusic.play();
+    musicToggle.textContent = "⏸ PAUSE MUSIC";
+  } catch (error) {
+    // Browser menyekat autoplay.
+    // Pemain boleh tekan butang PLAY MUSIC.
+    musicToggle.textContent = "▶ PLAY MUSIC";
+  }
+});/* Hentikan muzik apabila keluar dari dashboard */
+window.addEventListener("pagehide", function () {
+  mrgMusic.pause();
+  mrgMusic.currentTime = 0;
+});</script></body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRG LOGIN DASHBOARD</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #08080c;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.dashboard {
+  width: 100%;
+  max-width: 430px;
+  padding: 30px;
+  background: #14141b;
+  border: 1px solid #e50925;
+  border-radius: 16px;
+  box-shadow: 0 0 25px #e5092540;
+}
+
+.logo {
+  display: block;
+  width: 180px;
+  max-width: 80%;
+  margin: 0 auto 15px;
+  filter: drop-shadow(0 0 12px #e50925);
+}
+
+h2 {
+  color: #e50925;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 12px;
+  background: #222;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tabs button.active {
+  background: #e50925;
+  border-color: #e50925;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  background: #09090d;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  background: #e50925;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.message {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  display: block;
+  text-align: center;
+  margin-top: 22px;
+  color: #aaa;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.back:hover { color: white; }
+
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+<div class="dashboard">
+
+<img src="mrg-logo.png" class="logo" alt="MRG ESPORTS">
+
+<h2>MRG ESPORTS</h2>
+<p class="subtitle">WELCOME TO THE OFFICIAL MRG ESPORTS HUB</p>
+
+<div class="tabs">
+  <button type="button" id="loginTab" class="active">LOGIN</button>
+  <button type="button" id="signupTab">PLAYER SIGN UP</button>
+</div>
+
+<!-- LOGIN -->
+<form id="loginForm">
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button type="submit" class="submit-btn">LOGIN</button>
+</form>
+
+<!-- PLAYER SIGN UP -->
+<form id="signupForm" class="hidden">
+  <input type="text" id="playerName" placeholder="Player Name / IGN" required>
+  <input type="email" id="signupEmail" placeholder="Email" required>
+  <input type="password" id="signupPassword"
+    placeholder="Password (minimum 6 characters)" minlength="6" required>
+  <input type="password" id="confirmPassword"
+    placeholder="Confirm Password" minlength="6" required>
+  <button type="submit" class="submit-btn">CREATE PLAYER ACCOUNT</button>
+</form>
+
+<p id="dashboardMessage" class="message"></p>
+
+<a href="index.html" class="back">← BACK TO HOME</a>
+
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const loginForm = document.getElementById('loginForm');
+const signupForm = document.getElementById('signupForm');
+const loginTab = document.getElementById('loginTab');
+const signupTab = document.getElementById('signupTab');
+const message = document.getElementById('dashboardMessage');
+
+function showMessage(text, color = '#ff4444') {
+  message.textContent = text;
+  message.style.color = color;
+}
+
+loginTab.addEventListener('click', () => {
+  loginForm.classList.remove('hidden');
+  signupForm.classList.add('hidden');
+  loginTab.classList.add('active');
+  signupTab.classList.remove('active');
+  showMessage('');
+});
+
+signupTab.addEventListener('click', () => {
+  signupForm.classList.remove('hidden');
+  loginForm.classList.add('hidden');
+  signupTab.classList.add('active');
+  loginTab.classList.remove('active');
+  showMessage('');
+});
+
+// LOGIN ADMIN DAN PLAYER
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  showMessage('Sedang log masuk...', '#ffaa00');
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError) {
+      showMessage('Ralat profil: ' + profileError.message);
+      return;
+    }
+
+    if (profile.role === 'admin') {
+      window.location.href = 'admin.html';
+    } else if (profile.role === 'player') {
+      window.location.href = 'player.html';
+    } else {
+      showMessage('Peranan akaun tidak sah.');
+    }
+
+  } catch (err) {
+    showMessage('Ralat: ' + err.message);
+  }
+});
+
+// PLAYER SIGN UP
+signupForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const playerName = document.getElementById('playerName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  if (password !== confirmPassword) {
+    showMessage('Passwords do not match!');
+    return;
+  }
+
+  showMessage('Creating account...', '#ffaa00');
+
+  try {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          player_name: playerName,
+          role: 'player'
+        }
+      }
+    });
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    showMessage(
+      'Registration successful! Check your email if verification is required.',
+      '#00ff88'
+    );
+
+    signupForm.reset();
+
+  } catch (err) {
+    showMessage('Ralat: ' + err.message);
+  }
+});
+</script>
+
+</body>
+</html>
