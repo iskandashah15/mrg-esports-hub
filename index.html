@@ -1597,6 +1597,20 @@ box-shadow: 0 4px 15px #e5092530;}
     padding: 9px;
     font-size: 12px;
   }
+
+  .mrg-brand img {
+    width: 120px;
+  }
+
+  .mrg-nav {
+    width: 100%;
+    gap: 5px;
+  }
+
+  .mrg-nav a {
+    padding: 9px;
+    font-size: 12px;
+  }
 }
 .mrg-brand {
   display: flex;
@@ -1732,9 +1746,16 @@ box-shadow: 0 4px 15px #e5092530;}
 
 .mrg-menu-btn {
   display: block !important;
-  flex-shrink: 0;
-  margin-left: 0;
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
   order: 3;
+  position: relative;
+  right: auto;
 }
 
 .mrg-nav {
@@ -2233,6 +2254,67 @@ box-shadow: 0 4px 15px #e5092530;}
     padding: 8px 10px;
     position: relative;
     right: 0;
+  }
+}
+
+/* MRG MOBILE HEADER FIX */
+.mrg-header {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .mrg-header {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .mrg-nav {
+    display: none !important;
+  }
+
+  .mrg-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .mrg-brand img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .mrg-brand-text {
+    font-size: clamp(12px, 3.5vw, 17px);
+    letter-spacing: 0.5px;
+    margin-left: 0;
+  }
+
+  .mrg-account-area {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+#mrgAccountName {
+  display: inline-block;
+  font-size: 10px;
+  white-space: nowrap;
+  margin-left: 3px;
+}
+
+  .mrg-menu-btn {
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
   }
 }
 
